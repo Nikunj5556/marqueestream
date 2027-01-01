@@ -1,3 +1,11 @@
-const REGION='ap-south-1', BUCKET='marqueein';
-const ACCESS_KEY='AKIAYDWJ2T3P6AK6BQUM', SECRET_KEY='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';
-module.exports={REGION,BUCKET,ACCESS_KEY,SECRET_KEY}
+const { S3Client } = require("@aws-sdk/client-s3");
+
+const s3 = new S3Client({
+    region: process.env.AWS_REGION,
+    credentials: {
+        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
+    }
+});
+
+const BUCKET = process.env.S3_BUCKET_NAME;
