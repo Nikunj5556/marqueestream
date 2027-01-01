@@ -1,0 +1,1 @@
+{"name":"marquee-stream","private":true,"scripts":{"start":"node api/index.js","test":"node test.cjs"},"engines":{"node":">=20"}}
