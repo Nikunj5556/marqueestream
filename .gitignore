@@ -1,0 +1,4 @@
+private.cjs
+.env*
+.vercel
+node_modules

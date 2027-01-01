@@ -1,0 +1,1 @@
+{"outputDirectory":"public","functions":{"api/index.js":{"includeFiles":"{covers/**,public/**}"}}, "rewrites":[{"source":"/(.*)","destination":"/api/index"}]}
