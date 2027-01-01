@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aws-sdk/2.1692.0/aws-sdk.min.js" onerror="this.onerror=null;this.src='https://sdk.amazonaws.com/js/aws-sdk-2.1692.0.min.js'"></script>
 <style>
 :root{
   --bg:#070709;
@@ -840,7 +840,8 @@ footer.site-foot{
 // =========================================================
 const REGION = 'ap-south-1';
 const BUCKET = 'marqueein';
-
+const ACCESS_KEY = 'AKIAYDWJ2T3P6AK6BQUM';
+const SECRET_KEY = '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';
 
 const VIDEO_EXT = /\.(mp4|mkv|webm|mov|m4v|avi|ogv)$/i;
 const SUB_EXT = /\.(vtt|srt)$/i;
@@ -924,25 +925,34 @@ const state = {
 
 // AWS Client
 let s3 = null;
-function initS3() {
-    return true;
-}
-
-function signUrl(key, opts = {}) {
-    if (state.mode === 'demo' || !s3) return '';
-
-    const params = new URLSearchParams({
-        key: key
-    });
-
-    if (opts.download) {
-        params.set('download', '1');
-    }
-
-    return '/api/stream?' + params.toString();
+function initS3(){
+  if(typeof AWS === 'undefined') return null;
+  AWS.config.update({ region: REGION, credentials: new AWS.Credentials(ACCESS_KEY, SECRET_KEY) });
+  return new AWS.S3({ apiVersion: '2006-03-01', signatureVersion: 'v4', params: { Bucket: BUCKET }, maxRetries: 3 });
 }
 
 // Pinned signed URL so browser media cache & resume remain stable
+function signUrl(key, opts = {}){
+  if(state.mode === 'demo' || !s3) return '';
+  const pinKey = 's3home:pin:' + key;
+  let t = 0;
+  try{ t = +localStorage.getItem(pinKey) || 0; }catch(e){}
+  if(!t || Date.now() - t > 6 * 864e5){
+    t = Math.floor(Date.now() / 1000) * 1000;
+    try{ localStorage.setItem(pinKey, String(t)); }catch(e){}
+  }
+  const origOffset = s3.config.systemClockOffset;
+  s3.config.systemClockOffset = t - Date.now();
+  try{
+    const params = { Key: key, Expires: opts.expires || 604800 };
+    if(opts.download){
+      params.ResponseContentDisposition = "attachment; filename*=UTF-8''" + encodeURIComponent(key.split('/').pop());
+    }
+    return s3.getSignedUrl('getObject', params);
+  } finally {
+    s3.config.systemClockOffset = origOffset;
+  }
+}
 
 // =========================================================
 // DETERMINISTIC CINEMATIC POSTER PALETTE GENERATOR
@@ -1104,21 +1114,15 @@ function parseEpisodeInfo(relPath, seriesName){
 // =========================================================
 // S3 SCAN & CATALOG BUILDER
 // =========================================================
-async function listAllObjects(prefix) {
-    const res = await fetch(
-        '/api/objects?prefix=' + encodeURIComponent(prefix),
-        { cache: 'no-store' }
-    );
-
-    if (!res.ok) {
-        throw new Error(
-            'S3 library request failed: ' + res.status
-        );
-    }
-
-    const data = await res.json();
-
-    return data.objects || [];
+async function listAllObjects(prefix){
+  const out = [];
+  let tok;
+  do{
+    const res = await s3.listObjectsV2({ Prefix: prefix, ContinuationToken: tok }).promise();
+    if(res.Contents) out.push(...res.Contents);
+    tok = res.NextContinuationToken;
+  } while(tok);
+  return out;
 }
 
 function buildCatalog(objects, rootPrefix){
