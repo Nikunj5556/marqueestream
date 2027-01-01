@@ -1,3 +1,0 @@
-const REGION='ap-south-1', BUCKET='marqueein';
-const ACCESS_KEY='AKIAYDWJ2T3P5HHDY464', SECRET_KEY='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';
-module.exports={REGION,BUCKET,ACCESS_KEY,SECRET_KEY}
