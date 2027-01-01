@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090b0f"><title>Marquee</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body>
+<header><a href="/" id="brand" aria-label="Marquee home"><svg viewBox="0 0 44 36" width="38" aria-hidden="true"><path fill="currentColor" d="M0 34 8 2h7l7 15L30 2h7l7 32H33L30 19l-8 15-9-15-3 15Z"/></svg>Marquee</a>
+<nav></nav><div class="tools"><button id="search" title="Search"></button><button id="refresh" title="Refresh library"></button><button id="profile" title="Preferences">N</button></div></header>
+<main><div class="center"><div class="spin"></div>Opening your library…</div></main>
+<dialog id="settings"><h2>Preferences</h2><label><input type="checkbox" id="auto"> Play next episode automatically</label><p>Watch progress and My List are saved in this browser.</p><button class="primary" id="done">Done</button></dialog>
+<section id="screen" hidden aria-label="Video player">
+<video playsinline preload="metadata"></video>
+<div id="shade"><div id="top"><button id="leave" title="Back"></button><div id="now"></div><button id="episodes" title="Episodes"></button></div>
+<div id="middle"><button id="rew" title="Back 10 seconds"></button><button id="toggle" title="Play"></button><button id="fwd" title="Forward 10 seconds"></button></div>
+<div id="bottom"><input id="seek" type="range" aria-label="Seek" value="0" min="0" max="100" step=".1">
+<div class="line"><button id="sound" title="Mute"></button><input type="range" id="volume" aria-label="Volume" min="0" max="1" step=".01" value="1"><span id="time"></span><span class="space"></span>
+<select id="rate" aria-label="Playback speed"><option>0.5×</option><option>0.75×</option><option selected>1×</option><option>1.25×</option><option>1.5×</option><option>1.75×</option><option>2×</option></select>
+<button id="subs" title="Load subtitles"></button><input type="file" id="subfile" accept=".srt,.vtt" hidden><button id="pip" title="Picture in picture"></button><button id="next" title="Next episode"></button><button id="full" title="Fullscreen"></button></div></div></div>
+<div class="spin" id="buffer" hidden></div><div id="issue" hidden></div><div id="up" hidden></div><aside hidden></aside>
+</section><div id="toast" hidden></div>
+</body></html>
